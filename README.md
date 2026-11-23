@@ -9,7 +9,6 @@ STM32 보드 두 개를 CAN으로 연결해서, 한 보드가 보낸 목표 속�
 
 ![시스템 구성도](docs/images/system_diagram.drawio.svg)
 
-(구성도는 draw.io로 그렸고, 위 svg 파일을 draw.io에서 열면 바로 고칠 수 있습니다.)
 
 ## 만든 이유
 
