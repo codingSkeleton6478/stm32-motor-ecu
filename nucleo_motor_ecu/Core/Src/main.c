@@ -219,6 +219,9 @@ int main(void)
   uint16_t ina_bus_mv = 0U;
   uint32_t ina_div = 0U;
   uint32_t lcd_div = 0U; //100ms 태스크를 2번 세서 200ms마다 LCD갱신
+  uint32_t ina_period = 2U;    // 정상 20ms(2번), 실패 중 200ms(20번)
+  uint32_t ina_fail_ms = 0U;   // FI-08 측정: 첫 실패 읽기 시각
+  uint8_t  fi08_printed = 0U;  // 결과를 한 번만 출력
   char lcd_line[17]; //16글자 + 문자열 끝 표시 '\0' 1칸
 
   LedReg_Init();          // LED를 레지스터로 다시 설정(HAL 설정을 덮어씀)
@@ -347,13 +350,19 @@ int main(void)
                (long)ctrl_get_rpm_x10(), (int)ctrl_get_duty());
       }
 
-      if(++ina_div >= 2U) /* 10ms x 2 = 20ms마다*/
+      if(++ina_div >= ina_period)
       {
-        ina_div = 0U;
-        (void)ina219_read(&ina_i_x10, &ina_bus_mv);
-        /*0x200 송신은 TIM2 ISR로 옮김. 여기서는 전류 값만 넘긴다(0.1mA 단위 -> mA, 음수는 0)*/
-        g_ina_ma = (ina_i_x10 > 0) ? (uint16_t)(ina_i_x10 / 10) : 0U;
-        fault_set_current(g_ina_ma, ina219_is_valid()); //SR-04/08: 판정은 ISR이 하고 main은 값만 넘김
+      ina_div = 0U;
+      uint32_t t_read   = HAL_GetTick();       // 읽기 시작 시각
+      uint8_t was_valid = ina219_is_valid();   // 읽기 전 상태
+      (void)ina219_read(&ina_i_x10, &ina_bus_mv);
+      // 정상 → 실패로 처음 바뀐 순간의 시각을 기록 (부팅 직후는 제외)
+      if ((was_valid != 0U) && (ina219_is_valid() == 0U) && (ina_fail_ms == 0U))
+      { ina_fail_ms = t_read; }
+      // 실패 중엔 200ms마다만 재시도 → 25ms 대기가 쌓이지 않게
+      ina_period = (ina219_is_valid() != 0U) ? 2U : 20U;
+      g_ina_ma = (ina_i_x10 > 0) ? (uint16_t)(ina_i_x10 / 10) : 0U;
+      fault_set_current(g_ina_ma, ina219_is_valid());
       }
 
     }
@@ -376,7 +385,7 @@ int main(void)
         /*HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin); //LED 토글, 레지스터로 LED 토글을 위해 잠시 비활성화*/
       }
       /* LCD 갱신 (200ms마다). I2C 블로킹 약 20ms라 ISR이 아닌 main loop에서 한다 */
-      if (++lcd_div >= 2U)
+      if ((++lcd_div >= 2U) && (ina219_is_valid() != 0U))
       {
         lcd_div = 0U;
         int32_t rpm = (int32_t)ctrl_get_rpm_x10() / 10;        /* 0.1rpm 단위 → rpm 정수 */
@@ -432,6 +441,14 @@ int main(void)
                (unsigned)cs.consec_err, (unsigned)cs.last_rpm, (unsigned)cs.last_alive,
                (unsigned long)(HAL_GetTick() - cs.last_ok_ms));
         printf("ecu st=%u fc=0x%02X\r\n", (unsigned)fault_get_state(), (unsigned)fault_get_code());
+        if ((fi08_printed == 0U) && (ina_fail_ms != 0U) && (fault_get_sensor_fault_ms() != 0U))
+         {
+           uint32_t lat = fault_get_sensor_fault_ms();
+           printf("FI-08 fail=%lu latch=%lu dt=%lu ms\r\n",
+           (unsigned long)ina_fail_ms, (unsigned long)lat,
+           (unsigned long)(lat - ina_fail_ms));
+           fi08_printed = 1U;
+         }
       }
       
       raw_min = ADC_MAX_COUNT; raw_max = 0U; //다음 1초를 다시 잼

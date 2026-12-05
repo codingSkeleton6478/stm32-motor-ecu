@@ -31,6 +31,7 @@ static uint8_t s_oc_ticks     = 0U;   /* 과전류가 연속으로 이어진 10m
 static uint8_t s_sensor_ticks = 0U;   /* INA219 무효가 연속으로 이어진 10ms 횟수 */
 static uint8_t s_enc_ticks    = 0U;   /* 엔코더 창 안에서 지난 10ms 횟수 */
 static int32_t s_enc_ref      = 0;    /* 창 시작 시점의 누적 카운트 */
+static volatile uint32_t s_sensor_fault_ms = 0U;  /* FI-08 측정: 0x10이 처음 켜진 시각 */
 
 void fault_init(void)
 {
@@ -56,7 +57,10 @@ static uint8_t check_current(void)
         /* 센서 값을 믿을 수 없으면 과전류 판단을 하지 않고, 무효 상태가 오래가면 그 자체를 고장으로 본다 */
         s_oc_ticks = 0U;
         if (s_sensor_ticks < 255U) { s_sensor_ticks++; }
-        if (s_sensor_ticks >= SENSOR_TICKS) { det |= FAULT_CURR_SENSOR; }   /* SR-08 */
+        if (s_sensor_ticks >= SENSOR_TICKS) {
+            det |= FAULT_CURR_SENSOR;   /* SR-08 */
+            if (s_sensor_fault_ms == 0U) { s_sensor_fault_ms = HAL_GetTick(); }  /* 처음 확정된 시각만 기록 */
+        }
     } else {
         s_sensor_ticks = 0U;
         if (s_cur_ma > OC_LIMIT_MA) {
@@ -133,3 +137,4 @@ void fault_step_10ms(void)
 
 ecu_state_t fault_get_state(void) { return s_state; }
 uint8_t     fault_get_code(void)  { return s_code; }
+uint32_t fault_get_sensor_fault_ms(void) { return s_sensor_fault_ms; }

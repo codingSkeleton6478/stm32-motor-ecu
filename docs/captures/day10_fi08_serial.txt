@@ -1,0 +1,73 @@
+# FI-08 재시험 시리얼 로그 (2026-11-30 13:23 KST, 사용자가 붙여 준 원본에서 tick 12~20 부분)
+# 조건: 리셋 루프 수정(INA 무효 시 200ms 재시도, LCD 건너뜀) + FI-08 시각 기록 코드 적용, r35 운전 중 INA219 SDA 분리
+tick 12 time2-13028 hal-13156 t10=92 t100=11
+noise raw=211 avg=33
+ina vaild= 1 err=0 rec=0
+can ok=1308 cs=0 alive=3 dlc=0 cons=0 rpm=20 a=6 age=9
+ecu st=1 fc=0x00
+rpm_x10=200 I_x10=587 mA V=2992 mV
+rpm_x10=200 I_x10=578 mA V=2988 mV
+rpm_x10=200 I_x10=615 mA V=2992 mV
+rpm_x10=200 I_x10=608 mA V=2992 mV
+rpm_x10=200 I_x10=593 mA V=2988 mV
+rpm_x10=201 I_x10=608 mA V=2992 mV
+rpm_x10=200 I_x10=647 mA V=2992 mV
+rpm_x10=231 I_x10=3237 mA V=2688 mV
+rpm_x10=337 I_x10=1277 mA V=2900 mV
+rpm_x10=337 I_x10=1017 mA V=2928 mV
+tick 13 time2-14027 hal-14155 t10=91 t100=10
+noise raw=236 avg=60
+ina vaild= 1 err=0 rec=0
+can ok=1409 cs=0 alive=3 dlc=0 cons=0 rpm=35 a=11 age=1
+ecu st=1 fc=0x00
+rpm_x10=335 I_x10=1463 mA V=2872 mV
+rpm_x10=348 I_x10=1254 mA V=2916 mV
+rpm_x10=346 I_x10=1454 mA V=2900 mV
+rpm_x10=348 I_x10=1290 mA V=2880 mV
+rpm_x10=351 I_x10=1323 mA V=2888 mV
+rpm_x10=348 I_x10=1234 mA V=2916 mV
+rpm_x10=351 I_x10=1234 mA V=2916 mV
+rpm_x10=346 I_x10=1234 mA V=2916 mV
+rpm_x10=265 I_x10=1234 mA V=2916 mV
+rpm_x10=164 I_x10=1234 mA V=2916 mV
+tick 14 time2-15007 hal-15135 t10=92 t100=10
+noise raw=241 avg=67
+ina vaild= 0 err=3 rec=1
+can ok=1507 cs=0 alive=3 dlc=0 cons=0 rpm=35 a=13 age=3
+ecu st=2 fc=0x10
+FI-08 fail=14708 latch=14907 dt=199 ms
+rpm_x10=85 I_x10=1234 mA V=2916 mV
+rpm_x10=21 I_x10=1234 mA V=2916 mV
+rpm_x10=0 I_x10=1234 mA V=2916 mV
+(… rpm_x10=0 I_x10=1234 반복 …)
+tick 15 time2-16007 hal-16135 t10=97 t100=10
+noise raw=230 avg=75
+ina vaild= 0 err=7 rec=2
+can ok=1607 cs=0 alive=3 dlc=0 cons=0 rpm=35 a=1 age=6
+ecu st=2 fc=0x10
+(… rpm_x10=0 I_x10=1234 반복 …)
+tick 16 time2-17007 hal-17135 t10=97 t100=10
+noise raw=219 avg=59
+ina vaild= 0 err=12 rec=4
+can ok=1707 cs=0 alive=3 dlc=0 cons=0 rpm=20 a=5 age=8
+ecu st=2 fc=0x10
+(… 반복 …)
+tick 17 time2-18007 hal-18135 t10=97 t100=10
+noise raw=231 avg=60
+ina vaild= 0 err=17 rec=5
+can ok=1808 cs=0 alive=3 dlc=0 cons=0 rpm=20 a=10 age=0
+ecu st=2 fc=0x10
+rpm_x10=0 I_x10=1234 mA V=2916 mV
+rpm_x10=0 I_x10=0 mA V=3088 mV
+rpm_x10=0 I_x10=-2 mA V=3088 mV
+tick 18 time2-19000 hal-19128 t10=95 t100=9
+noise raw=231 avg=58
+ina vaild= 1 err=20 rec=6
+can ok=1907 cs=0 alive=3 dlc=0 cons=0 rpm=20 a=13 age=6
+ecu st=2 fc=0x10
+(… 정상 값 …)
+tick 19 time2-20026 hal-20154 t10=92 t100=11
+noise raw=234 avg=72
+ina vaild= 1 err=20 rec=6
+can ok=2010 cs=0 alive=3 dlc=0 cons=0 rpm=0 a=4 age=4
+ecu st=0 fc=0x00

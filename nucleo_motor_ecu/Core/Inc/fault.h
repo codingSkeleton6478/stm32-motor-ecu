@@ -23,5 +23,6 @@ void        fault_step_10ms(void);   /* TIM2 ISR에서 ctrl_step_10ms() 바로 �
 void        fault_set_current(uint16_t current_ma, uint8_t valid);
 ecu_state_t fault_get_state(void);
 uint8_t     fault_get_code(void);
+uint32_t    fault_get_sensor_fault_ms(void);
 
 #endif
